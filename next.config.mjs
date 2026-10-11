@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -51,6 +54,19 @@ const nextConfig = {
     "lucide-react": {
       transform: "lucide-react/dist/esm/icons/{{kebabCase member}}",
     },
+  },
+
+  // Alvo de build = navegadores atuais (browserslist no package.json). O Next 14
+  // ainda embute no bundle principal polyfills de Array.at/flat, Object.fromEntries/
+  // hasOwn, String.trimStart/trimEnd etc., que todos esses navegadores ja trazem
+  // nativos — trocados por modulo vazio no cliente.
+  webpack(config, { isServer }) {
+    if (!isServer) {
+      const polyfills = require.resolve("next/dist/build/polyfills/polyfill-module");
+      config.resolve.alias[polyfills] = false;
+      config.resolve.alias[polyfills.replace(/.js$/, "")] = false;
+    }
+    return config;
   },
 
   async headers() {
