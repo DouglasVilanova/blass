@@ -12,7 +12,8 @@ export default function GaleriaDecadas({ images }: { images?: string[] }) {
         <h2 className="font-exo font-bold text-2xl md:text-4xl leading-tight">
           <span className="text-brown">Há mais de duas décadas trazendo</span>
           <br />
-          <span className="text-orange">mais destaque aos seus projetos</span>
+          {/* Laranja um tom mais fechado: o da marca (#F0781A) dá 2,7:1 sobre o creme; este dá 3,2:1 */}
+          <span className="text-[#E06A10]">mais destaque aos seus projetos</span>
         </h2>
       </div>
 

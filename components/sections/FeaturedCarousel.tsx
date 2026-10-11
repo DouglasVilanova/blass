@@ -127,14 +127,20 @@ export default function FeaturedCarousel({
 
         {/* Dots */}
         {total > 1 && (
-          <div className="flex justify-center gap-2 mt-6">
+          // Área de toque de 24px por ponto (a barrinha visível continua com 6px de altura);
+          // a margem compensa a altura extra para o bloco ocupar o mesmo espaço.
+          <div className="flex justify-center mt-[15px] -mb-[9px]">
             {products.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setIdx(i)}
                 aria-label={`Novidade ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all ${i === idx ? "bg-orange w-8" : "bg-cream-light/30 w-3 hover:bg-cream-light/50"}`}
-              />
+                className="group h-6 px-1.5 flex items-center"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${i === idx ? "bg-orange w-8" : "bg-cream-light/30 w-3 group-hover:bg-cream-light/50"}`}
+                />
+              </button>
             ))}
           </div>
         )}
