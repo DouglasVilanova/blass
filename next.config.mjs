@@ -26,27 +26,24 @@ const nextConfig = {
 
   images: {
     // A cota de otimizacao de imagem da Vercel se esgotou e toda transformacao
-    // nova passou a responder 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED),
-    // quebrando imagens de forma intermitente: as ja cacheadas abriam, as novas nao.
+    // nova passou a responder 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED).
     //
-    // Nao dependemos desse otimizador: lib/upload.ts ja converte todo upload para
-    // WebP com Sharp e limita a dimensao (1600px produtos/blog, 2400px banners),
-    // entao o arquivo que sai do bucket ja chega pronto e leve (~60 KB).
-    //
-    // Com unoptimized, o next/image serve a URL original e nao consome cota.
-    // Para reativar a otimizacao (exige plano Vercel com cota disponivel),
-    // basta remover esta linha.
-    unoptimized: true,
+    // Por isso o next/image usa um loader proprio (lib/image-loader.ts), que nao
+    // passa por /_next/image e nao consome cota:
+    // - assets de marca (/public/novo) → variantes pre-geradas em /novo/r
+    //   (scripts/optimize-novo-responsive.mjs);
+    // - imagens do bucket do Supabase → rota /img/<largura>/<caminho> (Sharp).
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
 
     remotePatterns: [
       { protocol: "https", hostname: "*.supabase.co" },
       { protocol: "https", hostname: "*.supabase.in" },
       { protocol: "https", hostname: "img.youtube.com" },
     ],
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 31536000, // 1 year — aggressive proxy cache for /_next/image
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 64, 96, 128, 256, 384],
+    // Mesmas larguras aceitas pela rota /img e geradas para /novo/r.
+    deviceSizes: [480, 640, 828, 1080, 1440, 1920],
+    imageSizes: [96, 160, 256, 384],
   },
 
   transpilePackages: ["lucide-react"],

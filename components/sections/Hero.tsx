@@ -1,26 +1,45 @@
 import Link from "next/link";
-import { preload } from "react-dom";
 import type { SiteSettings } from "@/lib/types";
 import Reveal from "@/components/Reveal";
+import { novoSrcSet } from "@/lib/image-loader";
+
+// Telas em pé: o banner cobre pela altura e só o miolo aparece → recorte quadrado
+// central (mesmo enquadramento do object-cover, sem as laterais invisíveis).
+const PORTRAIT = "(max-aspect-ratio: 1/1)";
+const LANDSCAPE = "(min-aspect-ratio: 1001/1000)";
+const SIZES_PORTRAIT = "100vh";
+// Deitado: cobre pela largura ou pela altura (proporção do banner ≈ 16:9), o que for maior.
+const SIZES_LANDSCAPE = "max(100vw, 178vh)";
 
 export default function Hero({ settings }: { settings: SiteSettings }) {
   // Banner oficial do mockup (BANNER HEADER.png → /novo/hero.webp)
   const image = "/novo/hero.webp";
   const t = settings.tagline;
 
-  // Preload da imagem LCP — descoberta cedo no HTML, com prioridade alta.
-  preload(image, { as: "image", fetchPriority: "high" });
+  const portrait = novoSrcSet("hero-sq");
+  const landscape = novoSrcSet("hero");
 
   return (
     <section className="relative w-full overflow-hidden bg-[#4F2612]">
+      {/* Preload do banner na variante que a tela vai usar — descoberto cedo, prioridade alta */}
+      <link rel="preload" as="image" media={PORTRAIT} imageSrcSet={portrait} imageSizes={SIZES_PORTRAIT} fetchPriority="high" />
+      <link rel="preload" as="image" media={LANDSCAPE} imageSrcSet={landscape} imageSizes={SIZES_LANDSCAPE} fetchPriority="high" />
+
       {/* Foto de fundo */}
-      <img
-        src={image}
-        alt=""
-        aria-hidden
-        fetchPriority="high"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
+      <picture>
+        <source media={PORTRAIT} srcSet={portrait} sizes={SIZES_PORTRAIT} width={941} height={941} />
+        <img
+          src={image}
+          srcSet={landscape}
+          sizes={SIZES_LANDSCAPE}
+          width={1672}
+          height={941}
+          alt=""
+          aria-hidden
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      </picture>
 
       {/* Vinheta: escurece bordas e base para leitura do texto (mesma cor do bloco 2) */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#4F2612]/40 via-[#4F2612]/10 to-[#4F2612]" />

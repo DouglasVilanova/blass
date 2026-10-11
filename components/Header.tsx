@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { preload } from "react-dom";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Instagram, Menu, X } from "lucide-react";
 import type { SiteSettings } from "@/lib/types";
@@ -26,8 +26,6 @@ function WhatsappIcon({ className }: { className?: string }) {
 
 export default function Header({ settings }: { settings: SiteSettings }) {
   const [open, setOpen] = useState(false);
-  // Logo do topo é candidato a LCP — preload com prioridade alta.
-  preload("/novo/simbolo.webp", { as: "image", fetchPriority: "high" });
   // Home: header sobreposto ao hero (transparente). Demais páginas: ocupa espaço, fundo sólido.
   const isHome = usePathname() === "/";
   const wa = waLink(settings.contact.phoneDigits);
@@ -44,14 +42,15 @@ export default function Header({ settings }: { settings: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 md:px-6 flex flex-col items-center gap-3">
         {/* Símbolo */}
         <Link href="/" aria-label="Início — Blass" className="block">
-          <img src="/novo/simbolo.webp" alt="Blass" fetchPriority="high" className="h-10 md:h-14 w-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]" />
+          {/* Candidato a LCP — priority gera o preload já na variante certa */}
+          <Image src="/novo/simbolo.webp" alt="Blass" width={400} height={370} sizes="61px" priority style={{ aspectRatio: "400 / 370" }} className="h-10 md:h-14 w-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]" />
         </Link>
 
         {/* Barra de menu — pill flutuante */}
         <nav className="w-full max-w-4xl rounded-full border border-cream-light/25 bg-night-deep/40 backdrop-blur-md px-4 md:px-7 h-14 flex items-center justify-between gap-3">
           {/* Logo texto */}
           <Link href="/" aria-label="Início — Blass" className="flex-shrink-0">
-            <img src="/novo/logo-menu.webp" alt="Blass" className="h-6 md:h-7 w-auto" />
+            <Image src="/novo/logo-menu.webp" alt="Blass" width={1000} height={323} sizes="87px" style={{ aspectRatio: "1000 / 323" }} className="h-6 md:h-7 w-auto" />
           </Link>
 
           {/* Itens (desktop) */}
@@ -91,7 +90,7 @@ export default function Header({ settings }: { settings: SiteSettings }) {
       {open && (
         <div className="lg:hidden fixed inset-0 z-[60] bg-night-deep/97 backdrop-blur-md flex flex-col">
           <div className="flex items-center justify-between px-5 h-16">
-            <img src="/novo/logo-menu.webp" alt="Blass" className="h-5 w-auto" />
+            <Image src="/novo/logo-menu.webp" alt="Blass" width={1000} height={323} sizes="87px" style={{ aspectRatio: "1000 / 323" }} className="h-5 w-auto" />
             <button type="button" onClick={() => setOpen(false)} aria-label="Fechar menu" className="text-cream-light hover:text-orange">
               <X className="w-7 h-7" />
             </button>

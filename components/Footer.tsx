@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Facebook, Instagram, Linkedin, MapPin, Phone, Mail } from "lucide-react";
 import type { SiteSettings } from "@/lib/types";
 
@@ -30,7 +31,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-6 py-12 grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.6fr] items-start">
         {/* Logo + redes */}
         <div className="space-y-5">
-          <img src="/novo/logo-rodape.webp" alt="Blass — Iluminação e Componentes" className="h-16 w-auto" />
+          <Image src="/novo/logo-rodape.webp" alt="Blass — Iluminação e Componentes" width={900} height={244} sizes="236px" style={{ aspectRatio: "900 / 244" }} className="h-16 w-auto" />
           {/* Só mostra a rede se o link estiver preenchido no painel */}
           {(c.facebook?.trim() || c.instagram?.trim() || c.linkedin?.trim()) && (
             <div className="flex gap-4">

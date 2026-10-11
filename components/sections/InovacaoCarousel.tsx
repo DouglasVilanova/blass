@@ -30,8 +30,7 @@ export default function InovacaoCarousel({ images }: { images: string[] }) {
               alt=""
               aria-hidden={i !== idx}
               fill
-              sizes="(min-width: 1280px) 640px, (min-width: 768px) 50vw, 100vw"
-              priority={i === 0}
+              sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, calc(100vw - 54px)"
               className={`object-cover transition-opacity duration-700 ${
                 i === idx ? "opacity-100" : "opacity-0"
               }`}

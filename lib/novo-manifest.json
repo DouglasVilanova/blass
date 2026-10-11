@@ -1,0 +1,241 @@
+{
+  "simbolo": {
+    "hash": "07563aed",
+    "w": 400,
+    "h": 370,
+    "widths": [
+      96,
+      160,
+      256
+    ],
+    "full": true
+  },
+  "logo-menu": {
+    "hash": "7a729567",
+    "w": 1000,
+    "h": 323,
+    "widths": [
+      96,
+      160,
+      256,
+      384
+    ],
+    "full": true
+  },
+  "logo-rodape": {
+    "hash": "d7daa4bf",
+    "w": 900,
+    "h": 244,
+    "widths": [
+      256,
+      384,
+      480,
+      640
+    ],
+    "full": true
+  },
+  "hero": {
+    "hash": "6ba7db3d",
+    "w": 1672,
+    "h": 941,
+    "widths": [
+      828,
+      1080,
+      1440
+    ],
+    "full": true
+  },
+  "predio": {
+    "hash": "8fb481d9",
+    "w": 1500,
+    "h": 780,
+    "widths": [
+      384,
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "brilho": {
+    "hash": "948015a2",
+    "w": 1400,
+    "h": 681,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "carrossel": {
+    "hash": "5c0fbf7b",
+    "w": 1537,
+    "h": 1023,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "tendencias-fundo": {
+    "hash": "b64b2b24",
+    "w": 2302,
+    "h": 354,
+    "widths": [
+      828,
+      1080,
+      1440,
+      1920
+    ],
+    "full": true
+  },
+  "cat-iluminacao-off": {
+    "hash": "11680e47",
+    "w": 1151,
+    "h": 391,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "cat-iluminacao-on": {
+    "hash": "87c4a536",
+    "w": 1256,
+    "h": 426,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "cat-componentes-off": {
+    "hash": "415888b0",
+    "w": 1256,
+    "h": 426,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "cat-componentes-on": {
+    "hash": "820d0e7a",
+    "w": 1256,
+    "h": 428,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "cat-acessorios-off": {
+    "hash": "da7a2ed0",
+    "w": 1251,
+    "h": 426,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "cat-acessorios-on": {
+    "hash": "ea585f95",
+    "w": 1259,
+    "h": 426,
+    "widths": [
+      480,
+      640,
+      828,
+      1080
+    ],
+    "full": true
+  },
+  "galeria-1": {
+    "hash": "d8724593",
+    "w": 900,
+    "h": 1601,
+    "widths": [
+      256,
+      384,
+      480,
+      640
+    ],
+    "full": true
+  },
+  "galeria-2": {
+    "hash": "b3331aa0",
+    "w": 900,
+    "h": 1601,
+    "widths": [
+      256,
+      384,
+      480,
+      640
+    ],
+    "full": true
+  },
+  "galeria-3": {
+    "hash": "6368a882",
+    "w": 900,
+    "h": 1601,
+    "widths": [
+      256,
+      384,
+      480,
+      640
+    ],
+    "full": true
+  },
+  "galeria-4": {
+    "hash": "a7377ae3",
+    "w": 900,
+    "h": 1601,
+    "widths": [
+      256,
+      384,
+      480,
+      640
+    ],
+    "full": true
+  },
+  "galeria-5": {
+    "hash": "c46d043c",
+    "w": 900,
+    "h": 1601,
+    "widths": [
+      256,
+      384,
+      480,
+      640
+    ],
+    "full": true
+  },
+  "hero-sq": {
+    "hash": "6ba7db3d",
+    "w": 941,
+    "h": 941,
+    "widths": [
+      480,
+      640,
+      828,
+      941
+    ],
+    "full": false
+  }
+}
