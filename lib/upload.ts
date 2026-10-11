@@ -68,7 +68,9 @@ export async function uploadImage(
   const sb = createAdminSupabase();
   const { error } = await sb.storage
     .from(BUCKET)
-    .upload(path, outputBuffer, { contentType, upsert: false });
+    // O caminho leva timestamp + aleatório e nunca é sobrescrito (upsert: false),
+    // então o arquivo pode ficar 1 ano em cache (o padrão do Supabase é 1 hora).
+    .upload(path, outputBuffer, { contentType, upsert: false, cacheControl: "31536000" });
 
   if (error) throw new Error(`Upload falhou: ${error.message}`);
 

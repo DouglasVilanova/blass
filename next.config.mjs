@@ -79,6 +79,14 @@ const nextConfig = {
           { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
         ],
       },
+      // Variantes responsivas (/public/novo/r) — o nome leva o hash do conteúdo,
+      // então nunca mudam: 1 ano, imutável. Vem depois da regra acima para prevalecer.
+      {
+        source: "/novo/r/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
       // Fontes self-hosted — praticamente imutáveis.
       {
         source: "/fonts/:path*",
