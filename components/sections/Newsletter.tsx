@@ -10,8 +10,7 @@ function SubmitBtn() {
     <button
       type="submit"
       disabled={pending}
-      // Texto marrom: branco sobre o laranja da marca dá 2,8:1 (mínimo 4,5:1); marrom dá 5,5:1
-      className="bg-orange hover:bg-orange-light text-brown-dark px-6 py-3 text-sm font-semibold tracking-wide transition-colors disabled:opacity-50 whitespace-nowrap"
+      className="bg-orange hover:bg-orange-dark text-white px-6 py-3 text-sm font-semibold tracking-wide transition-colors disabled:opacity-50 whitespace-nowrap"
     >
       {pending ? "Enviando…" : "Quero me cadastrar"}
     </button>

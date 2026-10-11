@@ -12,8 +12,7 @@ export default function PillsCategorias({ words }: { words?: string[] }) {
           {loop.map((w, i) => (
             <span
               key={i}
-              // Texto marrom: branco sobre este laranja dá 2,6:1 (mínimo 4,5:1); marrom dá 5,9:1
-              className="whitespace-nowrap border border-brown-dark/70 rounded-full px-5 py-1.5 text-brown-dark text-xs md:text-sm tracking-wider font-medium"
+              className="whitespace-nowrap border border-white/80 rounded-full px-5 py-1.5 text-white text-xs md:text-sm tracking-wider font-medium"
             >
               {w}
             </span>
