@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 import type { Category } from "@/lib/types";
+import { MOBILE_SEARCH_INPUT } from "./mobileSearchStyle";
 
 /** Espera após a última tecla antes de buscar no servidor. */
 const SEARCH_DELAY_MS = 250;
@@ -14,17 +15,11 @@ type Props = {
   filtered: number;
 };
 
-export default function ProductFilters({ categories, total, filtered }: Props) {
+/** Estado do campo de busca, compartilhado pela barra lateral (desktop) e pelo campo do celular. */
+function useProductSearch() {
   const router = useRouter();
   const sp = useSearchParams();
-
   const q = sp.get("q") ?? "";
-  const cats = sp.getAll("cat");
-  const subs = sp.getAll("sub");
-  const attrs = sp.getAll("attr");
-  const featured = sp.get("featured") === "1";
-  // "Acessórios" não é categoria real — é a subcategoria "acessorios" de iluminação/componentes
-  const isAcessorios = subs.includes("acessorios");
 
   // O campo mostra o texto local na hora; a URL (e a busca no servidor) só acompanha
   // quando a digitação para. Amarrar o campo à URL fazia cada letra esperar o servidor
@@ -80,6 +75,51 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
     timer.current = setTimeout(() => search(value), SEARCH_DELAY_MS);
   };
 
+  const reset = () => {
+    clearTimeout(timer.current);
+    setText("");
+    target.current = "";
+    router.push("/produtos", { scroll: false });
+  };
+
+  return { sp, q, text, inputRef, currentParams, go, search, onType, reset };
+}
+
+/** Campo de busca do celular, onde a barra lateral de filtros não aparece. */
+export function MobileSearch() {
+  const { text, inputRef, search, onType } = useProductSearch();
+  return (
+    <div className="relative">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brown/40" />
+      <input
+        ref={inputRef}
+        type="search"
+        enterKeyHint="search"
+        aria-label="Buscar produto"
+        value={text}
+        onChange={(e) => onType(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          search(text);
+          e.currentTarget.blur(); // fecha o teclado para mostrar o resultado
+        }}
+        placeholder="Nome do produto…"
+        className={MOBILE_SEARCH_INPUT}
+      />
+    </div>
+  );
+}
+
+export default function ProductFilters({ categories, total, filtered }: Props) {
+  const { sp, q, text, inputRef, currentParams, go, search, onType, reset: clearAll } = useProductSearch();
+
+  const cats = sp.getAll("cat");
+  const subs = sp.getAll("sub");
+  const attrs = sp.getAll("attr");
+  const featured = sp.get("featured") === "1";
+  // "Acessórios" não é categoria real — é a subcategoria "acessorios" de iluminação/componentes
+  const isAcessorios = subs.includes("acessorios");
+
   const set = useCallback(
     (key: string, value: string | null) => {
       const params = currentParams(text);
@@ -110,12 +150,6 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
     [text, currentParams, go]
   );
 
-  const clearAll = () => {
-    clearTimeout(timer.current);
-    setText("");
-    target.current = "";
-    router.push("/produtos", { scroll: false });
-  };
   const hasFilters = q || cats.length || subs.length || attrs.length || featured;
 
   // Categoria "acessorios" é escondida da lista (vira o item especial "Acessórios")

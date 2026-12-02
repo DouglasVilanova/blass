@@ -3,14 +3,15 @@ import Link from "next/link";
 import { getCategories, getProducts } from "@/lib/db";
 import type { Product } from "@/lib/types";
 import ProductCard from "@/components/site/ProductCard";
-import ProductFilters from "@/components/site/ProductFilters";
+import ProductFilters, { MobileSearch } from "@/components/site/ProductFilters";
 import CatalogPanels from "@/components/site/CatalogPanels";
 import SortSelect from "@/components/site/SortSelect";
 import { getAdminEmail } from "@/lib/session-server";
 import { getSettings } from "@/lib/settings";
 import { parseAttrParams, matchesAttrSelection } from "@/lib/attributes";
+import { MOBILE_SEARCH_INPUT } from "@/components/site/mobileSearchStyle";
 import { normalizeSearch } from "@/lib/search";
-import { LayoutGrid, List } from "lucide-react";
+import { LayoutGrid, List, Search } from "lucide-react";
 
 export const revalidate = 0;
 export const metadata = {
@@ -159,6 +160,20 @@ export default async function ProductsPage({ searchParams }: PageProps) {
             </Link>
           )}
 
+          {/* Celular: busca direto da entrada do catálogo (leva à lista de produtos) */}
+          <form action="/produtos" className="relative lg:hidden">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brown/40" />
+            <input
+              type="search"
+              name="q"
+              required
+              enterKeyHint="search"
+              aria-label="Buscar produto"
+              placeholder="Nome do produto…"
+              className={MOBILE_SEARCH_INPUT}
+            />
+          </form>
+
           <CatalogPanels panels={panels} tall={showIntro} />
 
           <div className="text-center">
@@ -244,8 +259,9 @@ export default async function ProductsPage({ searchParams }: PageProps) {
             </div>
 
             {/* Mobile filters (horizontal scroll) */}
-            <div className="lg:hidden mb-6">
+            <div className="lg:hidden mb-6 space-y-3">
               <Suspense>
+                <MobileSearch />
                 <MobileFilters categories={categories} searchParams={searchParams} />
               </Suspense>
             </div>
@@ -272,10 +288,12 @@ export default async function ProductsPage({ searchParams }: PageProps) {
 
 // Mobile: horizontal chip scroll for categories
 function MobileFilters({ categories, searchParams }: { categories: any[]; searchParams: any }) {
+  // Trocar de categoria mantém a busca, como na barra lateral do desktop
+  const q = searchParams.q ? encodeURIComponent(searchParams.q) : "";
   return (
     <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
       <a
-        href="/produtos"
+        href={q ? `/produtos?q=${q}` : "/produtos"}
         className={`flex-shrink-0 text-xs px-3 py-1.5 border whitespace-nowrap ${!searchParams.cat ? "bg-orange text-white border-orange" : "bg-white text-brown border-brown/20"}`}
       >
         Todas
@@ -283,7 +301,7 @@ function MobileFilters({ categories, searchParams }: { categories: any[]; search
       {categories.map((c: any) => (
         <a
           key={c.slug}
-          href={`/produtos?cat=${c.slug}`}
+          href={`/produtos?cat=${c.slug}${q ? `&q=${q}` : ""}`}
           className={`flex-shrink-0 text-xs px-3 py-1.5 border whitespace-nowrap ${searchParams.cat === c.slug ? "bg-orange text-white border-orange" : "bg-white text-brown border-brown/20"}`}
         >
           {c.name}
