@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 import type { Category } from "@/lib/types";
+
+/** Espera após a última tecla antes de buscar no servidor. */
+const SEARCH_DELAY_MS = 250;
 
 type Props = {
   categories: Category[];
@@ -23,9 +26,63 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
   // "Acessórios" não é categoria real — é a subcategoria "acessorios" de iluminação/componentes
   const isAcessorios = subs.includes("acessorios");
 
+  // O campo mostra o texto local na hora; a URL (e a busca no servidor) só acompanha
+  // quando a digitação para. Amarrar o campo à URL fazia cada letra esperar o servidor
+  // e digitar rápido perdia letras.
+  const [text, setText] = useState(q);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  // Último destino pedido — a URL só muda quando o servidor responde, então um filtro
+  // clicado logo antes/depois de digitar não pode partir da URL antiga.
+  const target = useRef(sp.toString());
+
+  useEffect(() => {
+    target.current = sp.toString();
+  }, [sp]);
+
+  // URL mudou por fora (voltar do navegador, link): atualiza o campo, menos durante a digitação.
+  useEffect(() => {
+    if (document.activeElement !== inputRef.current) setText(q);
+  }, [q]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  /** Parâmetros atuais já com o texto do campo, mesmo que a busca ainda não tenha disparado. */
+  const currentParams = useCallback((value: string) => {
+    clearTimeout(timer.current);
+    const params = new URLSearchParams(target.current);
+    if (value.trim()) params.set("q", value.trim());
+    else params.delete("q");
+    return params;
+  }, []);
+
+  const go = useCallback(
+    (params: URLSearchParams, mode: "push" | "replace" = "push") => {
+      target.current = params.toString();
+      router[mode](`/produtos?${params.toString()}`, { scroll: false });
+    },
+    [router]
+  );
+
+  const search = (value: string) => {
+    const params = currentParams(value);
+    // Apagar a busca quando ela era o único filtro levaria aos painéis de categoria,
+    // sumindo com o campo no meio da digitação — mantém a lista completa.
+    if (!params.has("q") && !params.has("sub") && !params.has("attr") && !params.has("featured")) {
+      params.set("all", "1");
+    }
+    if (params.toString() !== target.current) go(params, "replace");
+  };
+
+  const onType = (value: string) => {
+    setText(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => search(value), SEARCH_DELAY_MS);
+  };
+
   const set = useCallback(
     (key: string, value: string | null) => {
-      const params = new URLSearchParams(sp.toString());
+      const params = currentParams(text);
       if (value === null || value === "") {
         params.delete(key);
       } else {
@@ -33,14 +90,14 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
       }
       // Reset subcategory when category changes
       if (key === "cat") params.delete("sub");
-      router.push(`/produtos?${params.toString()}`, { scroll: false });
+      go(params);
     },
-    [sp, router]
+    [text, currentParams, go]
   );
 
   const toggleMulti = useCallback(
     (key: string, value: string) => {
-      const params = new URLSearchParams(sp.toString());
+      const params = currentParams(text);
       const existing = params.getAll(key);
       if (existing.includes(value)) {
         params.delete(key);
@@ -48,12 +105,17 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
       } else {
         params.append(key, value);
       }
-      router.push(`/produtos?${params.toString()}`, { scroll: false });
+      go(params);
     },
-    [sp, router]
+    [text, currentParams, go]
   );
 
-  const clearAll = () => router.push("/produtos", { scroll: false });
+  const clearAll = () => {
+    clearTimeout(timer.current);
+    setText("");
+    target.current = "";
+    router.push("/produtos", { scroll: false });
+  };
   const hasFilters = q || cats.length || subs.length || attrs.length || featured;
 
   // Categoria "acessorios" é escondida da lista (vira o item especial "Acessórios")
@@ -62,19 +124,19 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
 
   // "Todas" — limpa categoria e modo acessórios
   const showAll = () => {
-    const params = new URLSearchParams(sp.toString());
+    const params = currentParams(text);
     params.delete("cat");
     params.delete("sub");
-    router.push(`/produtos?${params.toString()}`, { scroll: false });
+    go(params);
   };
 
   // Ativa o modo Acessórios (sub=acessorios, sem categoria fixa)
   const activateAcessorios = () => {
-    const params = new URLSearchParams(sp.toString());
+    const params = currentParams(text);
     params.delete("cat");
     params.delete("sub");
     params.set("sub", "acessorios");
-    router.push(`/produtos?${params.toString()}`, { scroll: false });
+    go(params);
   };
 
   return (
@@ -103,9 +165,11 @@ export default function ProductFilters({ categories, total, filtered }: Props) {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brown/40" />
           <input
+            ref={inputRef}
             type="search"
-            value={q}
-            onChange={(e) => set("q", e.target.value)}
+            value={text}
+            onChange={(e) => onType(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && search(text)}
             placeholder="Nome do produto…"
             className="w-full pl-9 pr-3 py-2 border border-brown/20 bg-white text-brown text-sm placeholder:text-brown/40 focus:outline-none focus:border-orange"
           />
