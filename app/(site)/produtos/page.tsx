@@ -9,6 +9,7 @@ import SortSelect from "@/components/site/SortSelect";
 import { getAdminEmail } from "@/lib/session-server";
 import { getSettings } from "@/lib/settings";
 import { parseAttrParams, matchesAttrSelection } from "@/lib/attributes";
+import { normalizeSearch } from "@/lib/search";
 import { LayoutGrid, List } from "lucide-react";
 
 export const revalidate = 0;
@@ -49,13 +50,9 @@ function filterProducts(products: Product[], sp: PageProps["searchParams"]): Pro
 
   // Search
   if (sp.q) {
-    const q = sp.q.toLowerCase();
-    out = out.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.code?.toLowerCase().includes(q) ||
-        p.shortDescription?.toLowerCase().includes(q) ||
-        p.description?.toLowerCase().includes(q)
+    const q = normalizeSearch(sp.q);
+    out = out.filter((p) =>
+      [p.name, p.code, p.shortDescription, p.description].some((t) => normalizeSearch(t).includes(q))
     );
   }
 
