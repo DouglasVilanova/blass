@@ -252,6 +252,11 @@ Dashboard → Authentication → Users → **Add user** → email + senha
 - [ ] Página `/quero-comprar` com mapa de revendas
 - [ ] Catálogo PDF gerado dinamicamente
 
+## Login do painel
+
+- Modo env-hmac: um acesso, `ADMIN_EMAIL`/`ADMIN_PASSWORD` nas envs da Vercel. "Esqueci a senha" no login (18/12/2026)
+  abre o WhatsApp da Villa (54) 99358-8976; a troca é editar `ADMIN_PASSWORD` na Vercel + redeploy.
+
 ## Comandos
 ```bash
 cd C:\Blass
