@@ -6,6 +6,11 @@ import { signIn } from "./actions";
 import { Loader2 } from "lucide-react";
 import { Suspense } from "react";
 
+// "Esqueci a senha": o acesso fica no servidor (ADMIN_EMAIL/ADMIN_PASSWORD na Vercel) e só a Villa troca.
+const SUPORTE_SENHA_URL =
+  "https://wa.me/5554993588976?text=" +
+  encodeURIComponent("Olá! Esqueci a senha do painel do site da Blass.");
+
 export default function LoginPage() {
   return (
     <div className="min-h-screen bg-brown flex items-center justify-center px-4">
@@ -60,6 +65,17 @@ function LoginForm() {
       )}
 
       <LoginButton />
+
+      <p className="text-center">
+        <a
+          href={SUPORTE_SENHA_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs tracking-wide text-cream-light/60 hover:text-orange underline underline-offset-4 transition-colors"
+        >
+          Esqueci a senha
+        </a>
+      </p>
     </form>
   );
 }
